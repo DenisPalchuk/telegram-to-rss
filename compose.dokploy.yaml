@@ -1,0 +1,31 @@
+services:
+  app:
+    image: ghcr.io/denispalchuk/telegram-to-rss:latest
+    restart: unless-stopped
+    environment:
+      MONGO_URI: ${MONGO_URI:?Set MONGO_URI}
+      MONGO_DB: ${MONGO_DB:?Set MONGO_DB}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET}
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:?Set TELEGRAM_API_ID}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?Set TELEGRAM_API_HASH}
+      TELEGRAM_SESSION_KEY: ${TELEGRAM_SESSION_KEY:?Set TELEGRAM_SESSION_KEY}
+      BOT_CLIENT_TOKEN: ${BOT_CLIENT_TOKEN:?Set BOT_CLIENT_TOKEN}
+      ALLOWED_TELEGRAM_IDS: ${ALLOWED_TELEGRAM_IDS:?Set ALLOWED_TELEGRAM_IDS}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?Set DEEPSEEK_API_KEY}
+      BASE_URL: ${BASE_URL:?Set BASE_URL to your public HTTPS hostname}
+    volumes:
+      - rss-feeds:/app/rss
+      - rss-images:/app/public
+    expose:
+      - "3001"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - app
+
+volumes:
+  rss-feeds:
+  rss-images:
